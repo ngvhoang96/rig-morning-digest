@@ -13,6 +13,7 @@ type RunRecord = {
 export type NightReadResult = {
   rows: DigestRow[];
   malformedLines: number;
+  statusCounts: Record<DigestRow['lastStatus'], number>;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -48,6 +49,7 @@ export function readNightWithDiagnostics(runsDir: string, night: string): NightR
   const contents = readFileSync(join(runsDir, `${night}.jsonl`), 'utf8');
   const rowsByJob = new Map<string, DigestRow>();
   let malformedLines = 0;
+  const statusCounts: NightReadResult['statusCounts'] = { ok: 0, retry: 0, fail: 0 };
 
   const lines = contents.split(/\r?\n/);
   if (lines.at(-1) === '') lines.pop();
@@ -64,6 +66,7 @@ export function readNightWithDiagnostics(runsDir: string, night: string): NightR
       continue;
     }
 
+    statusCounts[run.status] += 1;
     const row = rowsByJob.get(run.job);
     if (row) {
       row.runs += 1;
@@ -86,7 +89,7 @@ export function readNightWithDiagnostics(runsDir: string, night: string): NightR
     }
   }
 
-  return { rows: [...rowsByJob.values()], malformedLines };
+  return { rows: [...rowsByJob.values()], malformedLines, statusCounts };
 }
 
 export function readNight(runsDir: string, night: string): DigestRow[] {
