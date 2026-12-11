@@ -71,8 +71,58 @@ describe('digest route', () => {
     expect(html).toContain('nothing ran');
   });
 
-  it('returns the 2026-10-28 digest rows in the same order as the page', async () => {
-    const runs = join(import.meta.dirname, '..', 'runs');
+  it('returns 404 from the JSON route when the night file is missing', async () => {
+    const runs = createRunsDir();
+    const res = await appFor(runs).request('/api/digest/2026-10-29');
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns an empty array from the JSON route for an empty night file', async () => {
+    const runs = createRunsDir();
+    writeFileSync(join(runs, '2026-10-29.jsonl'), '');
+
+    const res = await appFor(runs).request('/api/digest/2026-10-29');
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual([]);
+  });
+
+  it('renders valid rows through both routes when a night contains a malformed line', async () => {
+    const runs = createRunsDir();
+    writeFileSync(
+      join(runs, '2026-10-29.jsonl'),
+      [
+        JSON.stringify({ at: '2026-10-29T01:00:00+01:00', job: 'alpha', status: 'ok', owner: null }),
+        '{ malformed json',
+      ].join('\n'),
+    );
+    const app = appFor(runs);
+    const [jsonResponse, pageResponse] = await Promise.all([
+      app.request('/api/digest/2026-10-29'),
+      app.request('/digest/2026-10-29'),
+    ]);
+    const rows = (await jsonResponse.json()) as { job: string }[];
+    const html = await pageResponse.text();
+
+    expect(jsonResponse.status).toBe(200);
+    expect(rows.map(({ job }) => job)).toEqual(['alpha']);
+    expect(pageResponse.status).toBe(200);
+    expect(html).toContain('<td>alpha</td>');
+  });
+
+  it('returns JSON rows in the same order as the page', async () => {
+    const runs = createRunsDir();
+    writeFileSync(
+      join(runs, '2026-10-28.jsonl'),
+      [
+        { at: '2026-10-28T01:00:00+01:00', job: 'zeta', status: 'ok', owner: null },
+        { at: '2026-10-28T02:00:00+01:00', job: 'alpha', status: 'ok', owner: 'worker' },
+        { at: '2026-10-28T03:00:00+01:00', job: 'beta', status: 'fail', owner: 'worker' },
+      ]
+        .map((record) => JSON.stringify(record))
+        .join('\n'),
+    );
     const app = appFor(runs);
     const [jsonResponse, pageResponse] = await Promise.all([
       app.request('/api/digest/2026-10-28'),
