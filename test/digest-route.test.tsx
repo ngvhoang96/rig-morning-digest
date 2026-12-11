@@ -70,4 +70,22 @@ describe('digest route', () => {
     expect(res.status).toBe(200);
     expect(html).toContain('nothing ran');
   });
+
+  it('returns the 2026-10-28 digest rows in the same order as the page', async () => {
+    const runs = join(import.meta.dirname, '..', 'runs');
+    const app = appFor(runs);
+    const [jsonResponse, pageResponse] = await Promise.all([
+      app.request('/api/digest/2026-10-28'),
+      app.request('/digest/2026-10-28'),
+    ]);
+    const rows = (await jsonResponse.json()) as { job: string }[];
+    const html = await pageResponse.text();
+    const pageJobs = [...html.matchAll(/<tr(?: class="[^"]*")?><td>(.*?)<\/td>/g)].map(
+      ([, job]) => job,
+    );
+
+    expect(jsonResponse.status).toBe(200);
+    expect(pageResponse.status).toBe(200);
+    expect(rows.map(({ job }) => job)).toEqual(pageJobs);
+  });
 });
