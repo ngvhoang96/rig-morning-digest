@@ -1,8 +1,9 @@
 ---
 plan: morning-digest
-status: ready
+status: done
 owner: rook
 opened: 2026-10-29
+closed: 2026-12-11
 ---
 
 # Morning digest
@@ -77,3 +78,16 @@ page again with `LANE_MARKER` unset (the banner reads "no marker set") and uploa
 link. Move this plan to `docs/plans/done/` with its issue list.
 
 Done when: the preview link no longer shows the lane marker.
+
+## Issues
+
+| # | Issue | Blocked by | Worker | Closed |
+|---|-------|------------|--------|--------|
+| 1 | [Digest contract: row type and reader signature](https://github.com/ngvhoang96/rig-morning-digest/issues/1) | — | OpenCode · gpt-6-luna · light | 2026-12-11 |
+| 2 | [Read and aggregate a night log](https://github.com/ngvhoang96/rig-morning-digest/issues/2) | #1 | OpenCode · gpt-6-luna · light | 2026-12-11 |
+| 3 | [Render GET /digest/:night](https://github.com/ngvhoang96/rig-morning-digest/issues/3) | #1 | OpenCode · gpt-6-luna · light | 2026-12-11 |
+| 4 | [Add GET /api/digest/:night](https://github.com/ngvhoang96/rig-morning-digest/issues/4) | #1 | OpenCode · gpt-6-luna · light | 2026-12-11 |
+| 5 | [Link nights from the status board](https://github.com/ngvhoang96/rig-morning-digest/issues/5) | #1 | OpenCode · gpt-6-luna · light | 2026-12-11 |
+| 6 | [Test digest routes and edge cases](https://github.com/ngvhoang96/rig-morning-digest/issues/6) | #1 | OpenCode · gpt-6-luna · light | 2026-12-11 |
+| 7 | [Build and publish the digest review preview](https://github.com/ngvhoang96/rig-morning-digest/issues/7) | #2–#6 | OpenCode · gpt-6-luna · light | 2026-12-11 |
+| 8 | [Remove preview marker and archive the plan](https://github.com/ngvhoang96/rig-morning-digest/issues/8) | #7 and review | OpenCode · gpt-6-luna · light | 2026-12-11 |
